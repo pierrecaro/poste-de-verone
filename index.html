@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Poste de Vérone · Suivi d'envoi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ecdc;
+    --paper-dark: #e8dcc3;
+    --ink: #2b2118;
+    --ink-soft: #6b5a48;
+    --wax: #8e1b1b;
+    --wax-dark: #6a1212;
+    --ok: #2f6b3a;
+    --line: #cbb99a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #2b2118 radial-gradient(circle at 50% 0, #4a3626 0, #2b2118 70%);
+    color: var(--ink);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 19px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding: 18px 12px 60px;
+  }
+  .sheet {
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.5), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(120,90,50,.12), transparent 50%);
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    padding: 26px 22px 30px;
+    position: relative;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  header { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
+  .crest {
+    width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 50%;
+    border: 2px solid var(--ink); display: grid; place-items: center;
+    font-size: 26px; font-weight: 700;
+  }
+  header h1 { font-size: 30px; margin: 0; letter-spacing: .04em; text-transform: uppercase; }
+  header .sub { font-style: italic; color: var(--ink-soft); font-size: 17px; }
+  .meta {
+    display: grid; grid-template-columns: auto 1fr; gap: 2px 12px;
+    font-size: 13px; background: var(--paper-dark); padding: 12px 14px; border-radius: 4px;
+    border: 1px dashed var(--line); margin-bottom: 16px;
+  }
+  .meta dt { color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
+  .meta dd { margin: 0; font-weight: 600; }
+  .strike { text-decoration: line-through; color: var(--ink-soft); font-weight: 400; }
+  .intro { margin: 0 0 22px; }
+  .welcome { background: var(--wax); color: #fbefe0; border-radius: 4px; padding: 14px 16px; margin: 0 0 16px; }
+  .welcome b { display: block; font-size: 22px; margin-bottom: 4px; }
+  .recap { font-size: 17px; background: #fffaf0; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; margin: 0 0 16px; }
+  .recap p { margin: 0 0 8px; }
+  .recap p:last-child { margin: 0; }
+  .recap .lbl { font-family: "IBM Plex Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); display: block; margin-bottom: 2px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choices button { padding: 12px 8px; text-transform: none; letter-spacing: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; background: #fffdf7; color: var(--ink); border: 1.5px solid var(--ink); }
+  .choices button.wrong { opacity: .35; text-decoration: line-through; }
+  .status-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .status-bar .bar { flex: 1; height: 8px; background: var(--paper-dark); border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+  .status-bar .fill { height: 100%; width: 0; background: var(--wax); transition: width .8s ease; }
+  .status-bar .count { font-size: 13px; }
+
+  ol.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.timeline::before {
+    content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--line) 0 6px, transparent 6px 11px);
+  }
+  .step { position: relative; padding: 0 0 24px 42px; }
+  .dot {
+    position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--line); display: grid; place-items: center;
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .step.active .dot { border-color: var(--wax); color: var(--wax); animation: pulse 1.8s infinite; }
+  .step.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(142,27,27,.35); } 50% { box-shadow: 0 0 0 7px rgba(142,27,27,0); } }
+  .step h2 { font-size: 21px; margin: 0; line-height: 1.2; }
+  .step .where { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+  .step .state { font-size: 13px; margin-top: 2px; }
+  .step.locked .state { color: var(--ink-soft); }
+  .step.active .state { color: var(--wax); font-weight: 600; }
+  .step.done .state { color: var(--ok); font-weight: 600; }
+  .step .body { display: none; margin-top: 10px; }
+  .step.active .body { display: block; animation: fade .5s ease; }
+  .step.done .solved { display: block; }
+  .solved { display: none; margin-top: 6px; font-style: italic; color: var(--ink-soft); font-size: 17px; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .riddle { background: #fffaf0; border-left: 3px solid var(--wax); padding: 10px 12px; margin: 0 0 12px; }
+  form { display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 9px 11px;
+    border: 1.5px solid var(--ink); border-radius: 4px; background: #fffdf7; color: var(--ink);
+  }
+  button {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em; cursor: pointer;
+    background: var(--ink); color: var(--paper); border: 0; border-radius: 4px; padding: 0 14px;
+  }
+  button.link { background: none; color: var(--ink-soft); padding: 6px 0; text-decoration: underline; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .feedback { min-height: 22px; font-size: 13px; margin-top: 6px; }
+  .feedback.err { color: var(--wax); }
+  .hint { font-size: 17px; color: var(--ink-soft); font-style: italic; margin-top: 4px; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  .video { position: relative; padding-top: 56.25%; margin-bottom: 12px; border-radius: 4px; overflow: hidden; background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Révélation */
+  #reveal { display: none; margin-top: 10px; text-align: center; }
+  #reveal.show { display: block; }
+  .stamp {
+    display: inline-block; border: 3px solid var(--ok); color: var(--ok); padding: 4px 16px;
+    font-size: 22px; font-weight: 600; letter-spacing: .15em; transform: rotate(-6deg);
+    border-radius: 6px; animation: stamp .5s cubic-bezier(.2,1.6,.4,1) both; margin: 8px 0 22px;
+  }
+  @keyframes stamp { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+  .envelope {
+    position: relative; width: 260px; height: 160px; margin: 96px auto 10px; cursor: pointer;
+    background: #e9d9b8; border-radius: 4px; box-shadow: 0 8px 20px rgba(0,0,0,.25);
+  }
+  .envelope::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top right, transparent 49.5%, #d9c49b 50%) left/50% 100% no-repeat,
+                linear-gradient(to top left, transparent 49.5%, #d9c49b 50%) right/50% 100% no-repeat;
+  }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 90px; transform-origin: top;
+    background: #dcc699; clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .6s ease;
+  }
+  .seal {
+    position: absolute; left: 50%; top: 66px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #b83232, var(--wax) 55%, var(--wax-dark));
+    color: #f3d9c0; display: grid; place-items: center; font-weight: 700; font-size: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: opacity .4s;
+  }
+  .envelope.open .flap { transform: rotateX(180deg); }
+  .envelope.open .seal { opacity: 0; }
+  .tap { font-size: 14px; color: var(--ink-soft); margin-bottom: 14px; }
+  .letter {
+    display: none; text-align: left; background: #fffaf0; padding: 22px 20px; border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.15); margin-top: 6px;
+  }
+  .letter.show { display: block; animation: fade .8s ease; }
+  .letter p { margin: 0 0 12px; }
+  .sign { font-style: italic; text-align: right; }
+  .ticket {
+    margin: 22px 0 6px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; text-align: left;
+    background: #fffdf7; position: relative;
+  }
+  .ticket .top { background: var(--ink); color: var(--paper); padding: 12px 16px; }
+  .ticket .kind { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+  .ticket .title { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .ticket .by { font-style: italic; font-size: 17px; opacity: .9; }
+  .ticket .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 14px 16px; }
+  .ticket .rows div span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+  .ticket .rows div b { font-size: 18px; }
+  .ticket .full { grid-column: 1 / -1; }
+  .ticket .foot { border-top: 2px dashed var(--line); padding: 10px 16px; font-size: 16px; font-style: italic; }
+  .confetti { position: fixed; top: -10px; width: 9px; height: 14px; z-index: 10; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  footer { text-align: center; margin-top: 26px; font-size: 11px; color: var(--ink-soft); }
+  .reset { font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="crest">V</div>
+    <h1>Poste de Vérone</h1>
+    <div class="sub">Service des lettres égarées · depuis 1597</div>
+  </header>
+
+  <dl class="meta mono">
+    <dt>N° de suivi</dt><dd>RJ-1597-0301</dd>
+    <dt>Expéditeur</dt><dd>Un moine, Vérone (signature illisible)</dd>
+    <dt>Destinataire</dt><dd><span class="strike">Roméo Montaigu, Mantoue</span><br>Cyrielle</dd>
+    <dt>Contenu</dt><dd>1 lettre · 2 places</dd>
+  </dl>
+
+  <div class="recap">
+    <span class="lbl">L'histoire, en bref</span>
+    <p>À Vérone, Roméo et Juliette tombent amoureux alors que leurs deux familles se haïssent. Un moine les marie en secret.</p>
+    <p>Juste après, Roméo tue un cousin de Juliette dans une bagarre et doit s'exiler à Mantoue. Pour échapper à un mariage arrangé, Juliette boit une potion qui la fait passer pour morte quelques heures.</p>
+    <p>Le moine écrit à Roméo pour tout lui expliquer. <b>Mais la lettre n'arrive jamais.</b> Roméo apprend la «&nbsp;mort&nbsp;» de Juliette, revient et s'empoisonne près d'elle. Elle se réveille, le découvre, et se tue à son tour.</p>
+  </div>
+  <p class="intro">Cette lettre, c'est celle-ci. Plus de quatre siècles plus tard, nos services l'ont retrouvée et réacheminée vers toi. Elle est encore bloquée à cinq étapes. Débloque-les pour la recevoir.</p>
+
+  <div class="status-bar mono">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="count" id="count">0 / 5</div>
+  </div>
+
+  <ol class="timeline" id="timeline"></ol>
+
+  <div id="reveal">
+    <div class="stamp mono">Livrée</div>
+    <div class="envelope" id="envelope" role="button" aria-label="Ouvrir la lettre">
+      <div class="flap"></div>
+      <div class="seal">FL</div>
+    </div>
+    <div class="tap mono" id="tap">Touche le sceau pour ouvrir</div>
+    <div class="letter" id="letter">
+      <p>Cyrielle,</p>
+      <p>Cette lettre a mis plus de quatre cents ans à trouver quelqu'un. Cette fois, pas de malentendu&nbsp;: il n'y a pas de poison dedans, seulement un ballet.</p>
+      <div class="ticket">
+        <div class="top">
+          <div class="kind mono">Ballet</div>
+          <div class="title">Roméo et Juliette</div>
+          <div class="by">Musique de Sergueï Prokofiev · Ballet de l'Opéra-Théâtre de Metz</div>
+        </div>
+        <div class="rows">
+          <div><span>Date</span><b>Dimanche 3 janvier 2027</b></div>
+          <div><span>Heure</span><b>15h00</b></div>
+          <div class="full"><span>Lieu</span><b>Salle Le NEC</b><br>1 avenue du Long Prey, Marly</div>
+          <div><span>Rang</span><b>I</b></div>
+          <div><span>Places</span><b>3 et 4</b></div>
+        </div>
+        <div class="foot">Deux places&nbsp;: une pour toi, l'autre pour qui tu veux.</div>
+      </div>
+      <p style="margin-top:18px">Les vrais billets sont dans l'enveloppe.</p>
+      <p class="sign">Joyeux Noël,<br>Pierre</p>
+    </div>
+  </div>
+
+  <footer class="mono">
+    Poste de Vérone · aucun pigeon n'a été maltraité<br>
+    <button class="link reset" id="reset" type="button">Recommencer depuis le début</button>
+  </footer>
+</div>
+
+<script>
+const STEPS = [
+  {
+    where: "Vérone · centre de tri",
+    title: "Litige entre deux familles",
+    lockedState: "En attente",
+    activeState: "Envoi retenu: litige familial",
+    riddle: "Roméo est un Montaigu. Juliette vient de la famille ennemie, qui bloque l'envoi. Quel est le nom de cette famille&nbsp;?",
+    hint: "Ça commence par « Cap… ».",
+    answer: "Capulet",
+    hashes: ["5b8bbcb3", "dcfa2240", "f6fa4b2e"],
+    solved: "Litige levé. La lettre quitte le centre de tri."
+  },
+  {
+    where: "Palais Capulet · sous le balcon",
+    title: "Adresse incomplète",
+    lockedState: "En attente",
+    activeState: "Adresse illisible: complète la réplique",
+    riddle: "Une jeune femme, à sa fenêtre, se pose une question. Complète la réplique la plus célèbre du théâtre&nbsp;:<br><em>« Ô Roméo, Roméo&nbsp;! Pourquoi es-tu …&nbsp;? »</em>",
+    hint: "La réponse est déjà dans la question.",
+    answer: "Roméo",
+    hashes: ["11b0e301"],
+    solved: "Adresse rétablie."
+  },
+  {
+    where: "Cellule de l'expéditeur",
+    title: "Signature à authentifier",
+    lockedState: "En attente",
+    activeState: "Signature de l'expéditeur illisible",
+    riddle: "L'expéditeur est le moine qui a marié les deux amants en secret. Comment s'appelle-t-il&nbsp;?",
+    choices: ["Frère Jacques", "Frère Tuck", "Frère Laurent", "Frère Benoît"],
+    hint: "Ce n'est pas celui qui dort (dormez-vous&nbsp;?), ni celui de Robin des Bois.",
+    answer: "Laurent",
+    hashes: ["77b2c70e"],
+    solved: "Signature authentifiée."
+  },
+  {
+    where: "Mantoue · douane",
+    title: "Contenu à déclarer",
+    lockedState: "En attente",
+    activeState: "Contenu non déclaré",
+    riddle: "La douane veut savoir ce que contient l'enveloppe. Le moine a seulement noté&nbsp;: <em>« Ce que tu vas voir se raconte sans un mot. Personne ne parle, personne ne chante&nbsp;: tout passe par le corps et la musique. »</em> De quel genre de spectacle s'agit-il&nbsp;?",
+    hint: "Tutus, pointes et entrechats.",
+    answer: "Un ballet",
+    hashes: ["5dbfc9a5", "6aeabbe2", "d83c05ac", "87c6dc30", "0a17dc83", "5dcd31dc", "efbbb714", "eceadef5", "37ff180c", "c007b596", "e329dbb1"],
+    solved: "Un ballet. Contenu déclaré."
+  },
+  {
+    where: "Bureau de distribution",
+    title: "Date de livraison à fixer",
+    lockedState: "En attente",
+    activeState: "Livraison à programmer",
+    riddle: "La lettre sera remise le premier dimanche de 2027 (le jour où l'on tire les rois, d'ailleurs). Quelle date&nbsp;? Jour et mois suffisent.",
+    hint: "Le 1er janvier 2027 tombe un vendredi.",
+    answer: "Le 3 janvier",
+    test: (n) => /^(dimanche)?0?3(janvier|janv|01|1)(2027|27)?$/.test(n),
+    solved: "Livraison programmée le dimanche 3 janvier."
+  }
+];
+
+const KEY = "poste-verone-progress";
+let progress = Math.min(parseInt(localStorage.getItem(KEY) || "0", 10) || 0, STEPS.length);
+const timeline = document.getElementById("timeline");
+
+function norm(s) {
+  const drop = ["un","une","le","la","les","l","des","du","de","frere","famille","c","est","sont"];
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/).filter(w => w && !drop.includes(w)).join("");
+}
+function fnv(s) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+function check(step, value) {
+  const n = norm(value);
+  if (!n) return false;
+  return step.test ? step.test(n) : step.hashes.includes(fnv(n));
+}
+
+function render() {
+  timeline.innerHTML = "";
+  STEPS.forEach((s, i) => {
+    const li = document.createElement("li");
+    const state = i < progress ? "done" : i === progress ? "active" : "locked";
+    li.className = "step " + state;
+    li.innerHTML = `
+      <div class="dot">${state === "done" ? "✓" : i + 1}</div>
+      <div class="where mono">${s.where}</div>
+      <h2>${s.title}</h2>
+      <div class="state mono">${state === "done" ? "Débloqué" : state === "active" ? s.activeState : s.lockedState}</div>
+      <div class="solved">${s.solved}</div>
+      ${state === "active" ? `
+      <div class="body">
+        ${s.video ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0" title="Pièce jointe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p class="mono" style="font-size:12px;margin:-6px 0 12px">La vidéo ne se lance pas&nbsp;? <a href="https://www.youtube.com/watch?v=${s.video}" target="_blank" rel="noopener" style="color:inherit">L'ouvrir sur YouTube</a></p>` : ""}
+        <p class="riddle">${s.riddle}</p>
+        ${s.choices ? `<div class="choices">${s.choices.map(c => `<button type="button" data-choice="${c}">${c}</button>`).join("")}</div>` : `
+        <form autocomplete="off">
+          <input type="text" placeholder="Ta réponse" aria-label="Ta réponse" autocapitalize="off" spellcheck="false">
+          <button type="submit">Valider</button>
+        </form>`}
+        <div class="feedback mono"></div>
+        <button class="link" type="button" data-hint>Un indice&nbsp;?</button>
+        <div class="hint"></div>
+      </div>` : ""}
+    `;
+    timeline.appendChild(li);
+    if (state === "active") wire(li, s, i);
+  });
+  document.getElementById("fill").style.width = (progress / STEPS.length * 100) + "%";
+  document.getElementById("count").textContent = progress + " / " + STEPS.length;
+  if (progress >= STEPS.length) document.getElementById("reveal").classList.add("show");
+}
+
+function wire(li, s, i) {
+  const form = li.querySelector("form"), input = li.querySelector("input"),
+        fb = li.querySelector(".feedback"), hintBtn = li.querySelector("[data-hint]"),
+        hint = li.querySelector(".hint");
+  let fails = 0, hints = 0;
+  const target = form || li.querySelector(".choices");
+  li.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
+    if (!attempt(b.dataset.choice)) b.classList.add("wrong");
+  }));
+  if (form) form.addEventListener("submit", (e) => { e.preventDefault(); attempt(input.value); });
+  function attempt(value) {
+    if (check(s, value)) {
+      fb.className = "feedback mono"; fb.textContent = "";
+      progress = i + 1; localStorage.setItem(KEY, progress);
+      render();
+      const next = timeline.children[progress] || document.getElementById("reveal");
+      setTimeout(() => next.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+      if (progress >= STEPS.length) confetti();
+      return true;
+    }
+    fails++;
+    fb.className = "feedback mono err";
+    fb.textContent = fails < 3 ? "Réponse refusée par le guichet." : "Toujours pas. L'indice peut aider.";
+    target.classList.remove("shake"); void target.offsetWidth; target.classList.add("shake");
+    return false;
+  }
+  hintBtn.addEventListener("click", () => {
+    hints++;
+    if (hints === 1) { hint.textContent = s.hint; hintBtn.innerHTML = "Toujours bloquée&nbsp;? Voir la réponse"; }
+    else { hint.textContent = "Réponse : " + s.answer; hintBtn.style.display = "none"; }
+  });
+}
+
+document.getElementById("envelope").addEventListener("click", function () {
+  this.classList.add("open");
+  document.getElementById("tap").style.display = "none";
+  setTimeout(() => {
+    const l = document.getElementById("letter");
+    l.classList.add("show");
+    l.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 500);
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  localStorage.removeItem(KEY); progress = 0;
+  document.getElementById("reveal").classList.remove("show");
+  document.getElementById("envelope").classList.remove("open");
+  document.getElementById("letter").classList.remove("show");
+  document.getElementById("tap").style.display = "";
+  render(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function confetti() {
+  const colors = ["#8e1b1b", "#c9a24a", "#2f6b3a", "#f4ecdc", "#b83232"];
+  for (let k = 0; k < 90; k++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[k % colors.length];
+    c.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+    c.style.animationDelay = Math.random() * .8 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 6000);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
